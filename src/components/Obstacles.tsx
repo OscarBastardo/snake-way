@@ -1,6 +1,6 @@
 import { useRef, useState, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useGameStore } from '../store';
+import { useGameStore, playerState } from '../store';
 import * as THREE from 'three';
 
 // Types of obstacles:
@@ -16,7 +16,7 @@ interface ObstacleData {
 }
 
 export function Obstacles() {
-  const { speed, gameOver, gameStarted, setGameOver, lane: playerLane, isJumping, isSliding } = useGameStore();
+  const { speed, gameOver, gameStarted, setGameOver, lane: playerLane, isJumping, isSliding, isPaused } = useGameStore();
   const [obstacles, setObstacles] = useState<ObstacleData[]>([]);
   const nextSpawnZ = useRef(-50);
   const obstacleId = useRef(0);
@@ -29,7 +29,7 @@ export function Obstacles() {
   }, [gameStarted, gameOver]);
 
   useFrame((_, delta) => {
-    if (gameOver || !gameStarted) return;
+    if (gameOver || !gameStarted || isPaused) return;
 
     // Spawn new obstacles
     if (nextSpawnZ.current > -200) {
@@ -53,25 +53,18 @@ export function Obstacles() {
         
         // Collision detection
         const pX = playerLane * 2.5;
-        let pYMin = 0;
-        let pYMax = 1;
-        if (isJumping) {
-          pYMin = 1.5; // Roughly
-          pYMax = 4;
-        } else if (isSliding) {
-          pYMin = 0;
-          pYMax = 0.5;
-        }
+        const pYMin = playerState.y - 0.5 * playerState.scaleY;
+        const pYMax = playerState.y + 0.5 * playerState.scaleY;
 
         const oX = obs.lane * 2.5;
         let oYMin = 0;
         let oYMax = 1;
         if (obs.type === 0) {
-          oYMin = 0; oYMax = 1; // Low block
+          oYMin = 0; oYMax = 2; // Low block (twice as tall)
         } else if (obs.type === 1) {
-          oYMin = 0.7; oYMax = 1.7; // High block (floating)
+          oYMin = 0.7; oYMax = 3.7; // High block (floating)
         } else {
-          oYMin = 0; oYMax = 4; // Full block
+          oYMin = 0; oYMax = 3.75; // Full block (25% taller)
         }
 
         // Check overlap
@@ -101,16 +94,16 @@ export function Obstacles() {
         let color = "#ef4444"; // Red
 
         if (obs.type === 0) {
-          y = 0.5;
-          height = 1;
+          y = 1.0;
+          height = 2;
           color = "#ef4444"; // Spike/Block
         } else if (obs.type === 1) {
-          y = 1.2;
-          height = 1;
+          y = 2.2;
+          height = 3;
           color = "#cbd5e1"; // Floating cloud/block
         } else {
-          y = 1.5;
-          height = 3;
+          y = 1.875;
+          height = 3.75;
           color = "#8b5cf6"; // Wall
         }
 

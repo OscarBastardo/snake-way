@@ -8,7 +8,16 @@ export function Controls() {
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (!gameStarted || gameOver) return;
-      const currentLane = useGameStore.getState().lane;
+      const state = useGameStore.getState();
+
+      if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+        state.togglePause();
+        return;
+      }
+
+      if (state.isPaused) return;
+
+      const currentLane = state.lane;
       switch (e.key) {
         case 'ArrowLeft':
         case 'a':
@@ -37,7 +46,8 @@ export function Controls() {
     };
 
     const handleTouchMove = (e: TouchEvent) => {
-      if (!touchStart.current || !gameStarted || gameOver) return;
+      const state = useGameStore.getState();
+      if (!touchStart.current || !gameStarted || gameOver || state.isPaused) return;
 
       const touchEnd = {
         x: e.touches[0].clientX,

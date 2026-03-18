@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 
+export const playerState = { y: 0.5, scaleY: 1 };
+
 interface GameState {
   score: number;
   speed: number;
@@ -8,6 +10,7 @@ interface GameState {
   isSliding: boolean;
   gameOver: boolean;
   gameStarted: boolean;
+  isPaused: boolean;
   setLane: (lane: number) => void;
   jump: () => void;
   slide: () => void;
@@ -15,6 +18,7 @@ interface GameState {
   endSlide: () => void;
   increaseScore: (amount: number) => void;
   setGameOver: (isOver: boolean) => void;
+  togglePause: () => void;
   startGame: () => void;
   resetGame: () => void;
 }
@@ -27,6 +31,7 @@ export const useGameStore = create<GameState>((set) => ({
   isSliding: false,
   gameOver: false,
   gameStarted: false,
+  isPaused: false,
   setLane: (lane) => set({ lane: Math.max(-1, Math.min(1, lane)) }),
   jump: () => set({ isJumping: true, isSliding: false }),
   slide: () => set({ isSliding: true, isJumping: false }),
@@ -34,6 +39,7 @@ export const useGameStore = create<GameState>((set) => ({
   endSlide: () => set({ isSliding: false }),
   increaseScore: (amount) => set((state) => ({ score: state.score + amount, speed: Math.min(60, state.speed + 0.025) })),
   setGameOver: (isOver) => set({ gameOver: isOver }),
-  startGame: () => set({ gameStarted: true, gameOver: false, score: 0, speed: 20, lane: 0, isJumping: false, isSliding: false }),
-  resetGame: () => set({ gameStarted: false, gameOver: false, score: 0, speed: 20, lane: 0 }),
+  togglePause: () => set((state) => ({ isPaused: !state.isPaused })),
+  startGame: () => set({ gameStarted: true, gameOver: false, isPaused: false, score: 0, speed: 20, lane: 0, isJumping: false, isSliding: false }),
+  resetGame: () => set({ gameStarted: false, gameOver: false, isPaused: false, score: 0, speed: 20, lane: 0 }),
 }));

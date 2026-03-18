@@ -7,11 +7,11 @@ const SEGMENT_LENGTH = 20;
 const NUM_SEGMENTS = 15;
 
 export function SnakeWay() {
-  const { speed, gameOver, gameStarted } = useGameStore();
+  const { speed, gameOver, gameStarted, isPaused } = useGameStore();
   const groupRef = useRef<THREE.Group>(null);
 
   useFrame((_, delta) => {
-    if (gameOver || !gameStarted) return;
+    if (gameOver || !gameStarted || isPaused) return;
     if (groupRef.current) {
       groupRef.current.children.forEach((child) => {
         child.position.z += speed * delta;

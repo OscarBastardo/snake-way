@@ -1,14 +1,14 @@
 import { useRef, useEffect } from 'react';
 import { useFrame } from '@react-three/fiber';
-import { useGameStore } from '../store';
+import { useGameStore, playerState } from '../store';
 import * as THREE from 'three';
 
 export function Player() {
   const playerRef = useRef<THREE.Group>(null);
-  const { lane, isJumping, isSliding, endJump, endSlide, gameOver, gameStarted, speed } = useGameStore();
+  const { lane, isJumping, isSliding, endJump, endSlide, gameOver, gameStarted, speed, isPaused } = useGameStore();
 
   const targetX = lane * 2.5;
-  const jumpHeight = 4;
+  const jumpHeight = 3;
   const jumpDuration = Math.max(0.35, 0.6 - (speed - 20) * 0.006);
   const slideDuration = Math.max(0.35, 0.6 - (speed - 20) * 0.006);
 
@@ -28,7 +28,7 @@ export function Player() {
   }, [gameStarted, gameOver]);
 
   useFrame((state, delta) => {
-    if (!playerRef.current || gameOver) return;
+    if (!playerRef.current || gameOver || isPaused) return;
 
     // Smooth lane changing
     playerRef.current.position.x = THREE.MathUtils.lerp(playerRef.current.position.x, targetX, 15 * delta);
@@ -60,20 +60,37 @@ export function Player() {
       playerRef.current.position.y = 0.5;
       playerRef.current.scale.y = 1;
     }
+
+    playerState.y = playerRef.current.position.y;
+    playerState.scaleY = playerRef.current.scale.y;
   });
 
   return (
     <group ref={playerRef} position={[0, 0.5, 0]}>
-      {/* Goku-ish body */}
+      {/* Bean Body */}
       <mesh castShadow>
-        <boxGeometry args={[1, 1, 1]} />
+        <capsuleGeometry args={[0.3, 0.4, 16, 16]} />
         <meshStandardMaterial color="#f97316" /> {/* Orange */}
       </mesh>
-      {/* Hair */}
-      <mesh position={[0, 0.7, 0]} castShadow>
-        <coneGeometry args={[0.6, 0.8, 4]} />
-        <meshStandardMaterial color="#111111" />
-      </mesh>
+      {/* Eyes */}
+      <group position={[0, 0.2, 0.26]}>
+        <mesh position={[-0.12, 0, 0]}>
+          <sphereGeometry args={[0.06, 8, 8]} />
+          <meshStandardMaterial color="#ffffff" />
+        </mesh>
+        <mesh position={[0.12, 0, 0]}>
+          <sphereGeometry args={[0.06, 8, 8]} />
+          <meshStandardMaterial color="#ffffff" />
+        </mesh>
+        <mesh position={[-0.12, 0, 0.05]}>
+          <sphereGeometry args={[0.03, 8, 8]} />
+          <meshStandardMaterial color="#000000" />
+        </mesh>
+        <mesh position={[0.12, 0, 0.05]}>
+          <sphereGeometry args={[0.03, 8, 8]} />
+          <meshStandardMaterial color="#000000" />
+        </mesh>
+      </group>
     </group>
   );
 }
