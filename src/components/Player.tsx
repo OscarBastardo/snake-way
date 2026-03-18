@@ -5,12 +5,12 @@ import * as THREE from 'three';
 
 export function Player() {
   const playerRef = useRef<THREE.Group>(null);
-  const { lane, isJumping, isSliding, endJump, endSlide, gameOver, gameStarted } = useGameStore();
+  const { lane, isJumping, isSliding, endJump, endSlide, gameOver, gameStarted, speed } = useGameStore();
 
   const targetX = lane * 2.5;
   const jumpHeight = 4;
-  const jumpDuration = 0.6;
-  const slideDuration = 0.6;
+  const jumpDuration = Math.max(0.35, 0.6 - (speed - 20) * 0.006);
+  const slideDuration = Math.max(0.35, 0.6 - (speed - 20) * 0.006);
 
   const jumpTimer = useRef(0);
   const slideTimer = useRef(0);

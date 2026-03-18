@@ -32,7 +32,7 @@ export const useGameStore = create<GameState>((set) => ({
   slide: () => set({ isSliding: true, isJumping: false }),
   endJump: () => set({ isJumping: false }),
   endSlide: () => set({ isSliding: false }),
-  increaseScore: (amount) => set((state) => ({ score: state.score + amount, speed: state.speed + 0.002 })),
+  increaseScore: (amount) => set((state) => ({ score: state.score + amount, speed: Math.min(60, state.speed + 0.025) })),
   setGameOver: (isOver) => set({ gameOver: isOver }),
   startGame: () => set({ gameStarted: true, gameOver: false, score: 0, speed: 20, lane: 0, isJumping: false, isSliding: false }),
   resetGame: () => set({ gameStarted: false, gameOver: false, score: 0, speed: 20, lane: 0 }),

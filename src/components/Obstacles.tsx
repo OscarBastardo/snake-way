@@ -41,8 +41,8 @@ export function Obstacles() {
         { id: obstacleId.current++, type, lane, z: nextSpawnZ.current }
       ]);
       
-      // Decrease distance between obstacles as speed increases, but keep a minimum
-      const spawnDist = Math.max(15, 40 - (speed - 20));
+      // Decrease distance between obstacles as speed increases, but keep a minimum relative to speed
+      const spawnDist = Math.max(speed * 0.8, 40 - (speed - 20) * 0.5);
       nextSpawnZ.current -= spawnDist + Math.random() * 10;
     }
 
