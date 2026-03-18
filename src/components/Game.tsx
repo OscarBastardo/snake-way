@@ -7,10 +7,10 @@ import { UI } from './UI';
 
 export function Game() {
   return (
-    <div className="w-full h-screen bg-orange-200 overflow-hidden touch-none relative">
+    <div className="w-full h-screen bg-green-200 overflow-hidden touch-none relative">
       <Canvas shadows camera={{ position: [0, 6, 12], fov: 50 }}>
-        <color attach="background" args={['#fcd34d']} />
-        <fog attach="fog" args={['#fcd34d', 30, 100]} />
+        <color attach="background" args={['#4ade80']} />
+        <fog attach="fog" args={['#4ade80', 30, 100]} />
         
         <ambientLight intensity={0.6} />
         <directionalLight
